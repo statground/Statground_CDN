@@ -516,7 +516,11 @@
   async function renderDetail(root, lang) {
     const langCode = displayLang(lang);
     const courseID = detailCourseID();
-    root.innerHTML = `<div class="mx-auto max-w-6xl text-sm text-slate-600 dark:text-slate-300">${esc(t(langCode, "loading"))}</div>`;
+    const hasDetail = Boolean(root.querySelector("article h1"));
+    root.querySelector("[data-sg-lecture-detail-status]")?.remove();
+    if (!hasDetail) {
+      root.innerHTML = `<div class="mx-auto max-w-6xl text-sm text-slate-600 dark:text-slate-300">${esc(t(langCode, "loading"))}</div>`;
+    }
     try {
       const json = await fetchJSON(apiURL(langCode, `ajax_detail_inflearn/?course_id=${encodeURIComponent(courseID)}&lang=${encodeURIComponent(langCode)}`));
       if (!json.found || !json.item) {
@@ -576,7 +580,12 @@
         </div>
       `;
     } catch (_) {
-      root.innerHTML = `<div class="mx-auto max-w-6xl rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">${esc(t(langCode, "detailError"))}</div>`;
+      const message = `<div data-sg-lecture-detail-status role="status" class="mx-auto mt-3 max-w-6xl rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">${esc(t(langCode, "detailError"))}</div>`;
+      if (hasDetail) {
+        root.insertAdjacentHTML("beforeend", message);
+      } else {
+        root.innerHTML = message;
+      }
     }
   }
 
